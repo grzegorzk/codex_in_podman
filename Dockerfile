@@ -52,6 +52,7 @@ RUN pacman -Sy --disable-download-timeout --noconfirm \
     unzip \
     wget \
     which \
+    wl-clipboard \
     yq \
     && pacman -Scc --noconfirm
 
@@ -63,6 +64,8 @@ RUN groupadd -g $GROUP_ID $USER_NAME \
     && useradd -u $USER_ID -g $GROUP_ID -m $USER_NAME
 
 USER $USER_NAME
+
+RUN mkdir -m 700 /home/$USER_NAME/.wayland
 
 # codex adds to .bashrc
 RUN cd /tmp \

@@ -18,6 +18,10 @@ UNAME=$(shell whoami)
 ARCH_BASE_IMAGE=techgk/arch:latest
 
 WITH_USERNS=$$(eval [ "podman" == "${DOCKER}" ] && echo "--userns=keep-id")
+WITH_CLIPBOARD=$(if $(shell test -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}" && echo yes),\
+	--env XDG_RUNTIME_DIR=/home/${UNAME}/.wayland \
+	--env WAYLAND_DISPLAY=wayland-0 \
+	-v "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY}:/home/${UNAME}/.wayland/wayland-0")
 
 MAKERC=.makerc
 include ${CURDIR}/${MAKERC}
@@ -45,6 +49,7 @@ run:
 		--network ${NETWORK} \
 		--name "${CODEX_CONTAINER}" \
 		${WITH_USERNS} \
+		${WITH_CLIPBOARD} \
 		--security-opt label=type:container_runtime_t \
 		-v "${CURDIR}"/docker_files/home/.cache:/home/${UNAME}/.cache \
 		-v "${CURDIR}"/docker_files/home/.config:/home/${UNAME}/.config \
