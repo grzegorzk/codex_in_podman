@@ -45,17 +45,13 @@ Note: all `make` commands below make use of Podman by default. Pass `Docker=dock
 make build
 ```
 
-### Add below function at the end of your .bashrc, replace `/path/to/codex_in_podman` with full path where codex_in_podman was cloned to
+### Launch from Bash
+
+Add this function to `~/.bashrc`, using the full path to your clone.
 
 ```bash
-function codex {
-    codex_dir=/path/to/codex_in_podman
-    if [ -z "$1" ]; then
-        echo "Call 'codex .' or 'codex /path/to/project'";
-    else
-        proj_dir=$(cd "$1" && pwd);
-        make -s -C $codex_dir run HOST_PATH_TO_PROJECT="$proj_dir" CONTAINER_PATH_TO_MOUNT_PROJECT="$proj_dir";
-    fi;
+codex() {
+    "/path/to/codex_in_podman/run-codex" "$@"
 }
 ```
 
@@ -65,12 +61,15 @@ Once updated:
 source ~/.bashrc
 ```
 
-You can then call codex as you would normally do:
+The first directory becomes the container working directory. Each additional directory is mounted read-write at the same absolute path it has on the host. You can refer to these paths in your prompt.
 
 ```bash
 cd path/to/your/project
 codex .
+codex . ../shared "~/reference notes" /some/other/path
 ```
+
+Relative paths resolve from the directory where you invoke `codex`. Both `~/path` and `"~/path"` resolve under your host home directory. All directories must exist. The container volume syntax reserves `:` as a separator, so directory names containing it are unsupported.
 
 ### You can also run the container manually
 

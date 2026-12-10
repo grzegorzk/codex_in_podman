@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -e
+
+if (( $# == 0 )); then
+    echo 'Usage: codex PROJECT [EXTRA_DIRECTORY ...]' >&2
+    exit 2
+fi
+
+repo_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+caller_dir=$PWD
+mounts=()
+for path in "$@"; do
+    case $path in
+        '') echo 'Expected a directory, got an empty path' >&2; exit 2 ;;
+        \~) path=$HOME ;;
+        \~/*) path=$HOME/${path:2} ;;
+        /*) ;;
+        *) path=$caller_dir/$path ;;
+    esac
+    cd -- "$path"
+    for mounted in "${mounts[@]}"; do
+        [[ $mounted != "$PWD" ]] || continue 2
+    done
+    mounts+=("$PWD")
+done
+
+make_args=("HOST_PATH_TO_PROJECT=${mounts[0]}" "CONTAINER_PATH_TO_MOUNT_PROJECT=${mounts[0]}"
+           "EXTRA_MOUNT_COUNT=$((${#mounts[@]} - 1))")
+for ((i = 1; i < ${#mounts[@]}; i++)); do
+    # GNU Make expands dollars in immediate assignments.
+    path=${mounts[i]}
+    make_args+=("EXTRA_MOUNT_$i:=${path//\$/\$\$}")
+done
+
+exec make -s -C "$repo_dir" run "${make_args[@]}"
