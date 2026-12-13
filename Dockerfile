@@ -74,4 +74,4 @@ RUN cd /tmp \
 ENV PATH="/home/$USER_NAME/.local/bin:$PATH"
 
 ENTRYPOINT ["/bin/bash", "-cl"]
-CMD ["codex"]
+CMD ["codex --sandbox workspace-write --ask-for-approval on-request"]
